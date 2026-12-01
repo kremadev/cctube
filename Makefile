@@ -8,8 +8,7 @@ OUT = cctube
 LDLIBS = -lcurl
 
 build: main.o
-	$(CC) $(CFLAGS) $(LDLIBS) -o $(OUT) $^
+	$(CC) $(CFLAGS) -o $(OUT) $^ $(LDLIBS)
 
 main.o: main.c
 	$(CC) $(CFLAGS) -c -o $@ $^
-	

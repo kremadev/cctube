@@ -7,8 +7,11 @@ CFLAGS = -Wall -Wextra
 OUT = cctube
 LDLIBS = -lcurl
 
-build: main.o
+build: main.o curl.o
 	$(CC) $(CFLAGS) -o $(OUT) $^ $(LDLIBS)
 
-main.o: main.c
-	$(CC) $(CFLAGS) -c -o $@ $^
+main.o: main.c curl.h
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+curl.o: curl.c curl.h
+	$(CC) $(CFLAGS) -c -o $@ $<

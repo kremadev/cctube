@@ -1,6 +1,9 @@
 #include "curl.h"
 
-typedef struct {char *data, size_t size} Buffer;
+typedef struct {
+	char *data;
+	size_t size;
+} Buffer;
 
 CURL *curl;
 
@@ -10,8 +13,8 @@ void cctube_curl_init() {
 }
 
 size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata) {
-	size_t total = size = nmemb;
-	struct Buffer *r = userdata; 
+	size_t total = size * nmemb;
+	Buffer *r = userdata; 
 	return 0;
 }
 
@@ -22,9 +25,9 @@ void cctube_curl_request(const char *url, const char *headers, const char *body)
 	curl_easy_setopt(curl, CURLOPT_HTTPHEADER, h);
 	CURLcode res = curl_easy_perform(curl);
 	curl_slist_free_all(h);
-	curl_easy_cleanup(curl);
 }
 
 void cctube_curl_exit() {
+	curl_easy_cleanup(curl);
 	curl_global_cleanup();
 }

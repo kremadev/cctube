@@ -1,4 +1,5 @@
 *.o
 build
+*.mp4
 igdir
 cctube

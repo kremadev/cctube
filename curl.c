@@ -28,6 +28,7 @@ size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata) {
 char *cctube_curl_request(const char *url, const char *headers, const char *body) {
 	curl_easy_setopt(curl, CURLOPT_URL, url);
 	if (body) curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body);
+	else curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);	
 	struct curl_slist *h = curl_slist_append(NULL, headers);
 	curl_easy_setopt(curl, CURLOPT_HTTPHEADER, h);
 	Buffer buf = {NULL, 0};

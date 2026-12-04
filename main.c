@@ -18,12 +18,19 @@ int main(void) {
 	cJSON *sd = cJSON_GetObjectItem(root, "streamingData");
 	cJSON *formats = cJSON_GetObjectItem(sd, "adaptiveFormats");
 	cJSON *f;
+	char *url_string;
 	cJSON_ArrayForEach(f, formats) {
 		cJSON *itag = cJSON_GetObjectItem(f, "itag");
 		cJSON *url = cJSON_GetObjectItem(f, "url");
-		printf("%d %s\n", itag->valueint, url->valuestring);
-	}		
+		if (itag->valueint == 137) {
+			printf("found 137\n");
+			url_string = strdup(url->valuestring);
+		}
+	}
 	cJSON_Delete(root);
+	char chunk_url[4096];
+	snprintf(chunk_url, sizeof chunk_url, "%s&range=0-10485759", video_url);
+	for (int i = 0;
 	cctube_curl_exit();
 	return 0;
 }

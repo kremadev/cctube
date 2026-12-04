@@ -5,8 +5,13 @@
 #include <string.h>
 #include <curl/curl.h>
 
+typedef struct {
+	char *data;
+	size_t size;
+} Buffer;
+
 void cctube_curl_init();
-char *cctube_curl_request(const char *url, const char *header, const char *body);
+Buffer cctube_curl_request(const char *url, const char *header, const char *body);
 void cctube_curl_exit();
 
 #endif

@@ -1,11 +1,5 @@
 #include "curl.h"
 
-
-typedef struct {
-	char *data;
-	size_t size;
-} Buffer;
-
 CURL *curl;
 
 void cctube_curl_init() {
@@ -25,7 +19,7 @@ size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata) {
 	return total;
 }
 
-char *cctube_curl_request(const char *url, const char *headers, const char *body) {
+Buffer cctube_curl_request(const char *url, const char *headers, const char *body) {
 	curl_easy_setopt(curl, CURLOPT_URL, url);
 	if (body) curl_easy_setopt(curl, CURLOPT_POSTFIELDS, body);
 	else curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);	
@@ -36,7 +30,7 @@ char *cctube_curl_request(const char *url, const char *headers, const char *body
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &buf);
 	CURLcode res = curl_easy_perform(curl);
 	curl_slist_free_all(h);
-	return buf.data;
+	return buf;
 }
 
 void cctube_curl_exit() {

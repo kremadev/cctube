@@ -17,7 +17,8 @@ WLDLIBS = -Llib/wcurl/lib -l:libcurl.dll.a
 LATEST = build/latest
 LOUT = $(LATEST)/cctube
 WOUT = $(LATEST)/cctube.exe
-SRCS = main.c curl.c lib/yyjson/yyjson.c
+SRCS = $(wildcard *.c) lib/yyjson/yyjson.c
+HDRS = $(wildcard *.h)
 
 LOBJS = $(SRCS:%.c=build/linux/%.o)
 WOBJS = $(SRCS:%.c=build/windows/%.o)
@@ -42,11 +43,11 @@ $(WOUT): $(WOBJS)
 	$(WCC) $(CFLAGS) -o $@ $^ $(WLDLIBS)
 	cp lib/wcurl/lib/libcurl-x64.dll $(LATEST)/
 
-build/linux/%.o: %.c curl.h
+build/linux/%.o: %.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(CC) $(LIB) $(CFLAGS) -c -o $@ $<
 
-build/windows/%.o: %.c curl.h
+build/windows/%.o: %.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(WCC) $(LIB) $(WLIB) $(CFLAGS) -c -o $@ $<
 

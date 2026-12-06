@@ -1,3 +1,11 @@
+/*
+ * CCTube - a YouTube client in C
+ * Copyright (C) 2026 kremadev
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
 #include "curl.h"
 
 CURL *curl;
@@ -26,6 +34,7 @@ Buffer cctube_curl_request(const char *url, const char *headers, const char *bod
 	struct curl_slist *h = curl_slist_append(NULL, headers);
 	curl_easy_setopt(curl, CURLOPT_HTTPHEADER, h);
 	Buffer buf = {NULL, 0};
+	curl_easy_setopt(curl, CURLOPT_USERAGENT, "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15");	
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &buf);
 	CURLcode res = curl_easy_perform(curl);

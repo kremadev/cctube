@@ -1,3 +1,11 @@
+/*
+ * CCTube - a YouTube client in C
+ * Copyright (C) 2026 kremadev
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
 #ifndef CCTUBE_CURL_H
 #define CCTUBE_CURL_H
 

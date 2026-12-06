@@ -12,9 +12,15 @@
 
 #include <yyjson/yyjson.h>
 
-#include "download.h"
+#include "api.h"
 
-int main(void) {
-	cctube_download_download("dQw4w9WgXcQ", "vid.mp4", "vid.m4a", "1080p");
+int main(int argc, char **argv) {
+	if (argc < 2) return 127;
+	Video array[20];
+	int size = 20;
+	cctube_api_search(argv[1], array, &size);
+	for (int i = 0; i < size; i++) {
+		printf("--\ntitle: %s\nlink: https://www.youtube.com/watch?v=%s\nchannel: %s\n", array[i].title, array[i].id, array[i].channel);
+	}
 	return 0;
 }

@@ -1,33 +1,54 @@
- #
+
  # CCTube - a YouTube client in C
  # Copyright (C) 2026 kremadev
  #
  # This program is free software: you can redistribute it and/or modify
  # it under the terms of the GNU General Public License version 3.
- #
 
 # CCTube Makefile
-# WARNING: The current build is meant for linux only. Windows will come soon once the GUI is done, since Windows users are scared to touch the terminal.
-# NOTE: This is a beta version and is not meant for public use even though its public
 
 CC = gcc
 WCC = x86_64-w64-mingw32-gcc
 CFLAGS = -Wall -Wextra
-OUT = cctube
-WOUT = wcctube
-LDLIBS = -lcurl
 LIB = -Ilib
+LDLIBS = -lcurl
+WLIB = -Ilib/wcurl
+WLDLIBS = -Llib/wcurl/lib -l:libcurl.dll.a
+LATEST = build/latest
+LOUT = $(LATEST)/cctube
+WOUT = $(LATEST)/cctube.exe
+SRCS = main.c curl.c lib/yyjson/yyjson.c
 
-build: main.o curl.o lib/yyjson/yyjson.o
-	$(CC) $(CFLAGS) -o $(OUT) $^ $(LDLIBS)
+LOBJS = $(SRCS:%.c=build/linux/%.o)
+WOBJS = $(SRCS:%.c=build/windows/%.o)
 
-main.o: main.c curl.h
+ifeq ($(OS),Windows_NT)
+build: windows
+else
+build: linux
+endif
+
+.PHONY: build linux windows clean
+
+linux: $(LOUT)
+windows: $(WOUT)
+
+$(LOUT): $(LOBJS)
+	@mkdir -p $(LATEST)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
+
+$(WOUT): $(WOBJS)
+	@mkdir -p $(LATEST)
+	$(WCC) $(CFLAGS) -o $@ $^ $(WLDLIBS)
+	cp lib/wcurl/lib/libcurl-x64.dll $(LATEST)/
+
+build/linux/%.o: %.c curl.h
+	@mkdir -p $(dir $@)
 	$(CC) $(LIB) $(CFLAGS) -c -o $@ $<
 
-curl.o: curl.c curl.h
-	$(CC) $(LIB) $(CFLAGS) -c -o $@ $<
-
-.PHONY: clean
+build/windows/%.o: %.c curl.h
+	@mkdir -p $(dir $@)
+	$(WCC) $(LIB) $(WLIB) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f *.o cctube
+	rm -rf build

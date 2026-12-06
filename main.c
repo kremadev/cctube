@@ -27,29 +27,45 @@ int main(void) {
 	size_t i, max;
 	yyjson_val *f;
 	char url_string[4096];
+	char audio_string[4096];
 	size_t video_len;
-	fprintf(stderr, "\033[31mTitle\033[0m: %s\n", yyjson_get_str(yyjson_ptr_get(root, "/videoDetails/title")));
+	size_t audio_len;
 	yyjson_arr_foreach(formats, i, max, f) {
 		char *mimeType = yyjson_get_str(yyjson_obj_get(f, "mimeType"));
-		if (!strncmp(mimeType, "video/mp4", 9)) {
-			fprintf(stderr, "\033[34mQuality\033[0m: %s\n", yyjson_get_str(yyjson_obj_get(f, "qualityLabel")));
+		if (!strncmp(mimeType, "video/mp4", 9) && !strcmp(yyjson_get_str(yyjson_obj_get(f, "qualityLabel")), "1080p")) {
 			snprintf(url_string, sizeof url_string, "%s", yyjson_get_str(yyjson_obj_get(f, "url")));
 			video_len = strtoull(yyjson_get_str(yyjson_obj_get(f, "contentLength")), NULL, 10);
-			break;
+		}
+		if (!strncmp(mimeType, "audio/mp4", 9) && !strcmp(yyjson_get_str(yyjson_obj_get(f, "audioQuality")), "AUDIO_QUALITY_MEDIUM")) {
+			snprintf(audio_string, sizeof audio_string, "%s", yyjson_get_str(yyjson_obj_get(f, "url")));
+			audio_len = strtoull(yyjson_get_str(yyjson_obj_get(f, "contentLength")), NULL, 10);
 		}
 	}
 	yyjson_doc_free(doc);
 	free(response.data);
 	char chunk_url[4096];
 	int packets = (video_len + 10485759) / 10485760;
+	int audio_packets = (audio_len + 10485759) / 10485760;
+	FILE *file = fopen("vid.mp4", "w");
 	for (int i = 0; i < packets; i++) {
 		size_t start = (size_t)i * 10485760;
 		size_t end = start + 10485759;
 		snprintf(chunk_url, sizeof chunk_url, "%s&range=%zu-%zu", url_string, start, end);
 		Buffer data = cctube_curl_request(chunk_url, "", NULL);
-		fwrite(data.data, 1, data.size, stdout);
+		fwrite(data.data, 1, data.size, file);
 		free(data.data);
 	}
+	fclose(file);
+	for (int i = 0; i < audio_packets; i++) {
+		size_t start = (size_t)i * 10485760;
+		size_t end = start + 10485759;
+		snprintf(chunk_url, sizeof chunk_url, "%s&range=%zu-%zu", audio_string, start, end);
+		Buffer data = cctube_curl_request(chunk_url, "", NULL);
+		file = fopen("vid.m4a", "w");
+		fwrite(data.data, 1, data.size, file);
+		free(data.data);
+	}
+	fclose(file);
 	cctube_curl_exit();
 	return 0;
 }

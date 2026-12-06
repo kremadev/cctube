@@ -6,21 +6,30 @@
  * it under the terms of the GNU General Public License version 3.
  */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <gtk/gtk.h>
 
-#include <yyjson/yyjson.h>
+// TODO: add css
 
-#include "api.h"
+static void activate(GtkApplication *app, gpointer data)
+{
+	(void)data;
+	GtkWidget *win = gtk_application_window_new(app);
+	gtk_window_set_title(GTK_WINDOW(win), "CCTube");
+	gtk_window_set_default_size(GTK_WINDOW(win), 1280, 720);
 
-int main(int argc, char **argv) {
-	if (argc < 2) return 127;
-	Video array[20];
-	int size = 20;
-	cctube_api_search(argv[1], array, &size);
-	for (int i = 0; i < size; i++) {
-		printf("--\ntitle: %s\nlink: https://www.youtube.com/watch?v=%s\nchannel: %s\n", array[i].title, array[i].id, array[i].channel);
-	}
-	return 0;
+	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	GtkWidget *search = gtk_search_entry_new();
+	gtk_box_append(GTK_BOX(box), search);
+	gtk_window_set_child(GTK_WINDOW(win), box);
+
+	gtk_window_present(GTK_WINDOW(win));
+}
+
+int main(int argc, char **argv)
+{
+	GtkApplication *app = gtk_application_new("de.kremadev.cctube", G_APPLICATION_DEFAULT_FLAGS);
+	g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
+	int status = g_application_run(G_APPLICATION(app), argc, argv);
+	g_object_unref(app);
+	return status;
 }

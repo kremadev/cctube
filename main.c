@@ -15,6 +15,6 @@
 #include "download.h"
 
 int main(void) {
-	cctube_download_download("dQw4w9WgXcQ", "vid.mp4", "vid.m4a");
+	cctube_download_download("dQw4w9WgXcQ", "vid.mp4", "vid.m4a", "1080p");
 	return 0;
 }

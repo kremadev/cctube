@@ -1,6 +1,6 @@
 #include "download.h"
 
-void cctube_download_download(const char *videoId, const char *videoOutput, const char *audioOutput) {
+void cctube_download_download(const char *videoId, const char *videoOutput, const char *audioOutput, const char *quality) {
 	cctube_curl_init();
 	char json[256];
 	snprintf(json, 256, "{\"context\":"
@@ -25,15 +25,20 @@ void cctube_download_download(const char *videoId, const char *videoOutput, cons
 	char audio_string[4096];
 	size_t video_len;
 	size_t audio_len;
+	int best_bitrate = 0;
 	yyjson_arr_foreach(formats, i, max, f) {
 		char *mimeType = yyjson_get_str(yyjson_obj_get(f, "mimeType"));
-		if (!strncmp(mimeType, "video/mp4", 9)) {
+		if (!strncmp(mimeType, "video/mp4", 9) && !strcmp(yyjson_get_str(yyjson_obj_get(f, "qualityLabel")), quality)) {
 			snprintf(url_string, sizeof url_string, "%s", yyjson_get_str(yyjson_obj_get(f, "url")));
 			video_len = strtoull(yyjson_get_str(yyjson_obj_get(f, "contentLength")), NULL, 10);
 		}
 		if (!strncmp(mimeType, "audio/mp4", 9) && !strcmp(yyjson_get_str(yyjson_obj_get(f, "audioQuality")), "AUDIO_QUALITY_MEDIUM")) {
-			snprintf(audio_string, sizeof audio_string, "%s", yyjson_get_str(yyjson_obj_get(f, "url")));
-			audio_len = strtoull(yyjson_get_str(yyjson_obj_get(f, "contentLength")), NULL, 10);
+			int br = yyjson_get_int(yyjson_obj_get(f, "bitrate"));
+			if (br > best_bitrate) {
+				best_bitrate = br;
+				snprintf(audio_string, sizeof audio_string, "%s", yyjson_get_str(yyjson_obj_get(f, "url")));
+				audio_len = strtoull(yyjson_get_str(yyjson_obj_get(f, "contentLength")), NULL, 10);
+			}
 		}
 	}
 	yyjson_doc_free(doc);

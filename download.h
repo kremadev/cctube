@@ -8,6 +8,6 @@
 #include "curl.h"
 #include <yyjson/yyjson.h>
 
-void cctube_download_download(const char *videoId, const char *videoOutput, const char *audioOutput);
+void cctube_download_download(const char *videoId, const char *videoOutput, const char *audioOutput, const char *quality);
 
 #endif

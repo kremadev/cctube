@@ -2,7 +2,8 @@
 	<object class="GtkBox" id="root">
 		<property name="orientation">vertical</property>
 		<child>
-			<object class="GtkBox" id="topbar">
+			<object class="GtkBox">
+				<style><class name="topbar"/></style>
 				<child>
 					<object class="GtkLabel">
 						<property name="label">▶ CC&lt;span foreground="#ff0033"&gt;Tube&lt;/span&gt;</property>

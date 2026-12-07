@@ -33,7 +33,7 @@ else
 build: linux
 endif
 
-.PHONY: build linux windows clean git
+.PHONY: build linux windows clean git run
 
 linux: $(LOUT)
 windows: $(WOUT)
@@ -74,3 +74,8 @@ git:
 	git add -A
 	git commit -am $$MAKEGIT
 	git push
+
+run:
+	rm -rf build
+	make
+	build/latest/cctube*

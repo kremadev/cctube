@@ -27,6 +27,8 @@ typedef struct {
 	char desc[512];
 	char thumb[512];
 	char pfp[512];
+	Buffer thumb_data;
+	Buffer pfp_data;
 } Video;
 
 void cctube_api_download(const char *videoId, const char *videoOutput, const char *audioOutput, const char *quality);

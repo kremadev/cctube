@@ -27,25 +27,32 @@ typedef struct {
 
 static void search_free(gpointer p) {
 	Search *s = p;
+	for (int i = 0; i < s->found; i++) {
+		free(s->results[i].thumb_data.data);
+		free(s->results[i].pfp_data.data);
+	}
 	g_free(s->query);
 	g_free(s);
 }
 
-/* runs in a GLib worker thread, so the window never freezes */
 static void search_thread(GTask *task, gpointer source, gpointer data, GCancellable *cancel) {
 	(void)source;
 	(void)cancel;
 	Search *s = data;
 	s->found = 20;
 	cctube_api_search(s->query, s->results, &s->found);
+	cctube_curl_init();
+	for (int i = 0; i < s->found; i++) {
+		s->results[i].thumb_data = cctube_curl_request(s->results[i].thumb, "", NULL);
+		s->results[i].pfp_data = cctube_curl_request(s->results[i].pfp, "", NULL);
+	}
+	cctube_curl_exit();
 	g_task_return_boolean(task, TRUE);
 }
 
-/* back on the main thread once the search is done */
 static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 	GtkFlowBox *grid = GTK_FLOW_BOX(source);
 	Search *s = g_task_get_task_data(G_TASK(res));
-
 	gtk_flow_box_remove_all(grid);
 	for (int i = 0; i < s->found; i++) {
 		GtkWidget *label = gtk_label_new(s->results[i].title);
@@ -60,10 +67,7 @@ static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 static void on_search(GtkSearchEntry *entry, gpointer grid) {
 	Search *s = g_new0(Search, 1);
 	s->query = g_strdup(gtk_editable_get_text(GTK_EDITABLE(entry)));
-
-	/* one search at a time, curl.c shares a single handle */
 	gtk_widget_set_sensitive(GTK_WIDGET(entry), FALSE);
-
 	GTask *task = g_task_new(grid, NULL, search_done, entry);
 	g_task_set_task_data(task, s, search_free);
 	g_task_run_in_thread(task, search_thread);

@@ -117,7 +117,7 @@ void cctube_api_search(const char *query, Video *video_struct_array, int *search
 		snprintf(video_struct_array[*search_max].published, sizeof video_struct_array[*search_max].published, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/detailedMetadataSnippets/0/snippetText/runs/0/text"));
 		snprintf(video_struct_array[*search_max].desc, sizeof video_struct_array[*search_max].desc, "%s", s ? s : "");
-		s = yyjson_get_str(yyjson_ptr_get(looproot, "/thumbnail/thumbnails/1/url"));
+		s = yyjson_get_str(yyjson_ptr_get(looproot, "/thumbnail/thumbnails/0/url"));
 		snprintf(video_struct_array[*search_max].thumb, sizeof video_struct_array[*search_max].thumb, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/channelThumbnailSupportedRenderers/channelThumbnailWithLinkRenderer/thumbnail/thumbnails/0/url"));
 		snprintf(video_struct_array[*search_max].pfp, sizeof video_struct_array[*search_max].pfp, "%s", s ? s : "");

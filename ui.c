@@ -54,12 +54,52 @@ static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 	GtkFlowBox *grid = GTK_FLOW_BOX(source);
 	Search *s = g_task_get_task_data(G_TASK(res));
 	gtk_flow_box_remove_all(grid);
+	GBytes *thumb_bytes[s->found];
+	GBytes *pfp_bytes[s->found];
+	GdkTexture *thumb_tex[s->found];
+	GdkTexture *pfp_tex[s->found];
+	GtkWidget *thumb_pic[s->found];  
+	GtkWidget *pfp_pic[s->found];  
 	for (int i = 0; i < s->found; i++) {
-		GtkWidget *label = gtk_label_new(s->results[i].title);
-		gtk_label_set_wrap(GTK_LABEL(label), TRUE);
-		gtk_label_set_xalign(GTK_LABEL(label), 0);
-		gtk_widget_add_css_class(label, "title");
-		gtk_flow_box_append(grid, label);
+		if (!s->results[i].thumb_data.data || !s->results[i].pfp_data.data) {
+			thumb_pic[i] = NULL;
+			continue;
+		}
+		thumb_bytes[i] = g_bytes_new(s->results[i].thumb_data.data, s->results[i].thumb_data.size);
+		pfp_bytes[i] = g_bytes_new(s->results[i].pfp_data.data, s->results[i].pfp_data.size);
+		pfp_tex[i] = gdk_texture_new_from_bytes(pfp_bytes[i], NULL);
+		GError *err = NULL;
+		thumb_tex[i] = gdk_texture_new_from_bytes(thumb_bytes[i], &err);
+		if (err) g_printerr("thumb %d: %s (%zu bytes)\n", i, err->message, s->results[i].thumb_data.size);
+		pfp_pic[i] = gtk_image_new_from_paintable(GDK_PAINTABLE(pfp_tex[i]));
+		gtk_image_set_pixel_size(GTK_IMAGE(pfp_pic[i]), 24);
+		thumb_pic[i] = gtk_picture_new_for_paintable(GDK_PAINTABLE(thumb_tex[i]));
+		gtk_widget_set_size_request(thumb_pic[i], 320, 180);
+		gtk_picture_set_content_fit(GTK_PICTURE(thumb_pic[i]), GTK_CONTENT_FIT_COVER);
+		gtk_widget_add_css_class(thumb_pic[i], "thumb");
+		gtk_widget_add_css_class(pfp_pic[i], "avatar");
+		gtk_widget_set_overflow(thumb_pic[i], GTK_OVERFLOW_HIDDEN);
+		gtk_widget_set_overflow(pfp_pic[i], GTK_OVERFLOW_HIDDEN);
+	}
+	gtk_flow_box_set_max_children_per_line(grid, 1);
+	for (int i = 0; i < s->found; i++) {
+		if (thumb_pic[i]) {
+			gtk_widget_set_valign(pfp_pic[i], GTK_ALIGN_START);
+			gtk_widget_set_halign(pfp_pic[i], GTK_ALIGN_START);
+			GtkWidget *label = gtk_label_new(s->results[i].title);
+			GtkWidget *thumb_card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+			GtkWidget *info = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+			GtkWidget *pfp = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+			gtk_box_append(GTK_BOX(thumb_card), thumb_pic[i]);
+			gtk_box_append(GTK_BOX(pfp), pfp_pic[i]);
+			gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+			gtk_box_append(GTK_BOX(info), label);
+			gtk_box_append(GTK_BOX(info), pfp);
+			gtk_box_append(GTK_BOX(thumb_card), info);
+			gtk_flow_box_append(grid, thumb_card);
+			gtk_label_set_xalign(GTK_LABEL(label), 0);
+			gtk_widget_add_css_class(label, "title");
+		}
 	}
 	gtk_widget_set_sensitive(GTK_WIDGET(entry), TRUE);
 }

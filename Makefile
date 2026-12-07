@@ -56,7 +56,7 @@ build/linux/%.o: %.c $(HDRS)
 	$(CC) $(LIB) $(LLIB) $(CFLAGS) -c -o $@ $<
 
 # ui.c embeds the stylesheet
-build/linux/ui.o build/windows/ui.o: assets/main.css
+build/linux/ui.o build/windows/ui.o: assets/*
 
 # Downloads GTK4 for Windows on the first Windows build
 $(WGTK_STAMP): tools/get-wgtk.py

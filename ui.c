@@ -7,6 +7,7 @@
  */
 
 #include "ui.h"
+#include "api.h"
 
 static char embedded_css[] = {
 	#embed "assets/main.css"
@@ -18,9 +19,24 @@ static char embedded_ui[] = {
 	,0,
 };
 
-static void on_click(GtkButton *button, gpointer data) {
-	(void)data;
-	printf("hi\n");
+static Video results[20];
+static int found;
+
+static void on_search(GtkSearchEntry *entry, gpointer data) {
+	GtkFlowBox *grid = GTK_FLOW_BOX(data);
+	const char *text = gtk_editable_get_text(GTK_EDITABLE(entry));
+
+	found = 20;
+	cctube_api_search(text, results, &found);
+
+	gtk_flow_box_remove_all(grid);
+	for (int i = 0; i < found; i++) {
+		GtkWidget *label = gtk_label_new(results[i].title);
+		gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+		gtk_label_set_xalign(GTK_LABEL(label), 0);
+		gtk_widget_add_css_class(label, "title");
+		gtk_flow_box_append(grid, label);
+	}
 }
 
 void cctube_ui_activate(GtkApplication *app, gpointer data) {
@@ -31,8 +47,9 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	GtkBuilder *builder = gtk_builder_new_from_string(embedded_ui, -1);
 	GtkWidget *root = GTK_WIDGET(gtk_builder_get_object(builder, "root"));
 	gtk_window_set_child(GTK_WINDOW(win), root);
-	GtkWidget *btn = GTK_WIDGET(gtk_builder_get_object(builder, "home"));
-	g_signal_connect(btn, "clicked", G_CALLBACK(on_click), NULL);
+	GtkWidget *grid = GTK_WIDGET(gtk_builder_get_object(builder, "grid"));
+	GtkWidget *search = GTK_WIDGET(gtk_builder_get_object(builder, "search"));
+	g_signal_connect(search, "activate", G_CALLBACK(on_search), grid);
 	GtkCssProvider *css = gtk_css_provider_new();
 	gtk_css_provider_load_from_string(css, embedded_css);
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),

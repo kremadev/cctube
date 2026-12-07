@@ -33,7 +33,7 @@ else
 build: linux
 endif
 
-.PHONY: build linux windows clean git run
+.PHONY: build linux windows clean git lrun lwrun wrun
 
 linux: $(LOUT)
 windows: $(WOUT)
@@ -72,10 +72,17 @@ clean:
 
 git:
 	git add -A
-	git commit -am $$MAKEGIT
+	git commit -am "$(m)"
 	git push
 
-run:
-	rm -rf build
+lrun:
 	make
-	build/latest/cctube*
+	build/latest/cctube
+
+wrun:
+	make
+	build/latest/cctube.exe
+
+lwrun:
+	make
+	wine build/latest/cctube.exe

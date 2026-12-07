@@ -1,0 +1,216 @@
+/*
+ * CCTube - a YouTube client in C
+ * Copyright (C) 2026 kremadev <krema@kremadev.de>
+ *
+ * GTK4 theme, matches cctube-home.html
+ */
+
+@define-color bg #0f0f0f;
+@define-color fg #f1f1f1;
+@define-color dim #aaaaaa;
+@define-color chip #272727;
+@define-color chip_hover #3f3f3f;
+@define-color line #303030;
+@define-color accent #ff0033;
+@define-color focus #1c62b9;
+
+* {
+	border: none;
+	outline: none;
+	box-shadow: none;
+	text-shadow: none;
+	-gtk-icon-shadow: none;
+}
+
+window {
+	background: @bg;
+	color: @fg;
+	font-family: "Inter", sans-serif;
+	font-size: 14px;
+}
+
+/* top bar */
+.topbar {
+	background: @bg;
+	min-height: 56px;
+	padding: 8px 16px;
+}
+
+.logo {
+	font-size: 18px;
+	font-weight: 800;
+	letter-spacing: -0.5px;
+}
+
+.logo-accent {
+	color: @accent;
+}
+
+/* search box */
+entry.search {
+	background: #121212;
+	color: @fg;
+	border: 1px solid @line;
+	border-radius: 40px;
+	padding: 4px 16px;
+	min-height: 36px;
+	min-width: 400px;
+}
+
+entry.search:focus-within {
+	border-color: #4a4a4a;
+}
+
+/* hide GTK's built-in magnifying glass */
+entry.search > image {
+	-gtk-icon-size: 0;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	opacity: 0;
+}
+
+/* your own avatar, top right */
+.me {
+	border-radius: 9999px;
+	min-width: 32px;
+	min-height: 32px;
+}
+
+/* buttons */
+button {
+	background: transparent;
+	color: @fg;
+	border-radius: 20px;
+	padding: 6px 14px;
+}
+
+button:hover {
+	background: @chip;
+}
+
+button.subscribe {
+	background: @fg;
+	color: @bg;
+	font-weight: 600;
+}
+
+button.subscribe:hover {
+	background: #d9d9d9;
+}
+
+/* category chips (All, Music, Gaming...) */
+button.chip {
+	background: @chip;
+	border-radius: 8px;
+	padding: 6px 12px;
+}
+
+button.chip:hover {
+	background: @chip_hover;
+}
+
+button.chip:checked {
+	background: @fg;
+	color: @bg;
+}
+
+/* sidebar */
+.sidebar {
+	background: @bg;
+	padding: 12px;
+	min-width: 220px;
+}
+
+.sidebar button {
+	border-radius: 10px;
+	padding: 10px 12px;
+}
+
+.sidebar button:checked {
+	background: @chip;
+}
+
+.sidebar-heading {
+	font-size: 15px;
+	font-weight: 600;
+	padding: 6px 12px;
+}
+
+.sidebar separator {
+	background: @line;
+	min-height: 1px;
+	margin: 12px 0;
+}
+
+/* video grid */
+flowbox {
+	padding: 12px 24px;
+}
+
+flowboxchild {
+	padding: 0;
+	margin: 0 8px 40px 8px;
+}
+
+flowboxchild:hover,
+flowboxchild:selected {
+	background: transparent;
+}
+
+/* video cards */
+.card {
+	background: transparent;
+}
+
+.thumb {
+	border-radius: 12px;
+}
+
+.card:hover .thumb {
+	opacity: 0.9;
+}
+
+.duration {
+	background: rgba(0, 0, 0, 0.8);
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+	border-radius: 4px;
+	padding: 1px 4px;
+	margin: 8px;
+}
+
+.avatar {
+	border-radius: 9999px;
+	min-width: 36px;
+	min-height: 36px;
+}
+
+.title {
+	font-size: 15px;
+	font-weight: 600;
+	color: @fg;
+}
+
+.meta {
+	font-size: 13px;
+	color: @dim;
+}
+
+/* scrollbars */
+scrollbar {
+	background: transparent;
+}
+
+scrollbar slider {
+	background: #3f3f3f;
+	border-radius: 8px;
+	min-width: 8px;
+}
+
+/* red progress bar under watched videos */
+progressbar progress {
+	background: @accent;
+}

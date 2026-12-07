@@ -1,3 +1,12 @@
+
+/*
+ * CCTube - a YouTube client in C
+ * Copyright (C) 2026 kremadev
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3.
+ */
+
 #include "api.h"
 
 void cctube_api_download(const char *videoId, const char *videoOutput, const char *audioOutput, const char *quality) {
@@ -67,7 +76,7 @@ void cctube_api_download(const char *videoId, const char *videoOutput, const cha
 	}
 }
 
-void cctube_api_search(const char *query, Video *array, int *amax) {
+void cctube_api_search(const char *query, Video *video_struct_array, int *search_max) {
 	cctube_curl_init();
 	yyjson_mut_doc *req = yyjson_mut_doc_new(NULL);
 	yyjson_mut_val *r = yyjson_mut_obj(req);
@@ -86,33 +95,33 @@ void cctube_api_search(const char *query, Video *array, int *amax) {
 	yyjson_val *items = yyjson_ptr_get(root, "/contents/twoColumnSearchResultsRenderer/primaryContents/sectionListRenderer/contents/0/itemSectionRenderer/contents");
 	size_t i, max;
 	yyjson_val *item;
-	int maxarray = *amax;
-	*amax = 0;
+	int maxvideo_struct_array = *search_max;
+	*search_max = 0;
 	yyjson_arr_foreach(items, i, max, item) {
 		yyjson_val *t = yyjson_ptr_get(item, "/videoRenderer/videoId");
-		if (*amax == maxarray) break;
+		if (*search_max == maxvideo_struct_array) break;
 		if (!t) continue;
 		yyjson_val *looproot = yyjson_ptr_get(item, "/videoRenderer");
 		const char *s;
 		s = yyjson_get_str(t);
-		snprintf(array[*amax].id, sizeof array[*amax].id, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].id, sizeof video_struct_array[*search_max].id, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/title/runs/0/text"));
-		snprintf(array[*amax].title, sizeof array[*amax].title, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].title, sizeof video_struct_array[*search_max].title, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/ownerText/runs/0/text"));
-		snprintf(array[*amax].channel, sizeof array[*amax].channel, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].channel, sizeof video_struct_array[*search_max].channel, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/viewCountText/simpleText"));
-		snprintf(array[*amax].views, sizeof array[*amax].views, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].views, sizeof video_struct_array[*search_max].views, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/lengthText/simpleText"));
-		snprintf(array[*amax].length, sizeof array[*amax].length, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].length, sizeof video_struct_array[*search_max].length, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/publishedTimeText/simpleText"));
-		snprintf(array[*amax].published, sizeof array[*amax].published, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].published, sizeof video_struct_array[*search_max].published, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/detailedMetadataSnippets/0/snippetText/runs/0/text"));
-		snprintf(array[*amax].desc, sizeof array[*amax].desc, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].desc, sizeof video_struct_array[*search_max].desc, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/thumbnail/thumbnails/1/url"));
-		snprintf(array[*amax].thumb, sizeof array[*amax].thumb, "%s", s ? s : "");
+		snprintf(video_struct_array[*search_max].thumb, sizeof video_struct_array[*search_max].thumb, "%s", s ? s : "");
 		s = yyjson_get_str(yyjson_ptr_get(looproot, "/channelThumbnailSupportedRenderers/channelThumbnailWithLinkRenderer/thumbnail/thumbnails/0/url"));
-		snprintf(array[*amax].pfp, sizeof array[*amax].pfp, "%s", s ? s : "");
-		(*amax)++;
+		snprintf(video_struct_array[*search_max].pfp, sizeof video_struct_array[*search_max].pfp, "%s", s ? s : "");
+		(*search_max)++;
 	}
 	yyjson_doc_free(doc);
 	free(response.data);

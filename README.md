@@ -1,6 +1,14 @@
 # CCTube
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
-![C](https://img.shields.io/badge/language-C-555)
+![Language](https://img.shields.io/badge/language-C-555555)
+![GTK](https://img.shields.io/badge/GTK-4-4A86CF)
+![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey)
+![No Ads](https://img.shields.io/badge/ads-none-brightgreen)
+![Stars](https://img.shields.io/github/stars/kremadev/cctube?style=flat)
+![Last commit](https://img.shields.io/github/last-commit/kremadev/cctube)
+![Code size](https://img.shields.io/github/languages/code-size/kremadev/cctube)
+![Commits](https://img.shields.io/github/commit-activity/w/kremadev/cctube)
+![Issues](https://img.shields.io/github/issues/kremadev/cctube)
 
 ## What is CCTube?
 CCTube is a youtube client made in C. C is a great language for optmization and speed. The client will have no ads, background playing, downloading videos as .mov/.mp4 and more for free.

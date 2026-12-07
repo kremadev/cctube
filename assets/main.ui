@@ -2,10 +2,14 @@
 	<object class="GtkBox" id="root">
 		<property name="orientation">vertical</property>
 		<child>
-			<object class="GtkLabel">
-				<property name="label">▶ CC&lt;span foreground="#ff0033"&gt;Tube&lt;/span&gt;</property>
-				<property name="use-markup">true</property>
-				<style><class name="logo"/></style>
+			<object class="GtkBox" id="topbar">
+				<child>
+					<object class="GtkLabel">
+						<property name="label">▶ CC&lt;span foreground="#ff0033"&gt;Tube&lt;/span&gt;</property>
+						<property name="use-markup">true</property>
+						<style><class name="logo"/></style>
+					</object>
+				</child>
 			</object>
 		</child>
 	</object>

@@ -33,7 +33,7 @@ else
 build: linux
 endif
 
-.PHONY: build linux windows clean
+.PHONY: build linux windows clean git
 
 linux: $(LOUT)
 windows: $(WOUT)
@@ -69,3 +69,7 @@ build/windows/%.o: %.c $(HDRS) | $(WGTK_STAMP)
 
 clean:
 	rm -rf build
+
+git:
+	git add -A
+	git commit -am $$MAKEGIT

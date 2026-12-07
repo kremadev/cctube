@@ -73,3 +73,4 @@ clean:
 git:
 	git add -A
 	git commit -am $$MAKEGIT
+	git push

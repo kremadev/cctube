@@ -183,8 +183,8 @@ flowboxchild:selected {
 
 .avatar {
 	border-radius: 9999px;
-	min-width: 32px;
-	min-height: 32px;
+	min-width: 24px;
+	min-height: 24px;
 }
 
 .title {

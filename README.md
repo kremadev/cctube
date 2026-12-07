@@ -16,5 +16,14 @@ CCTube is a youtube client made in C. C is a great language for optmization and 
 ## Difference between the website
 CCTube strips out adds, is a lot faster, is open to suggestions and open-source ([contact me](<mailto:krema@kremadev.de>))
 
+|            | CCTube | YouTube website |
+|------------|--------|-----------------|
+| Ads        | N      | Y               |
+| Open-source| Y      | N               |
+| Language   | C / XML| JS / HTM        |
+| RAM        | ~30 MB | 500+ MB         |
+
 ### AI use
 AI was used in this project for the .xml and .css which are a pain to make since I dont know xml or css so it would be a lot harder
+
+#### CCTube is not affiliated with or endorsed by YouTube or Google.

@@ -54,7 +54,6 @@ entry.search {
 	border-radius: 40px;
 	padding: 2px 14px;
 	min-height: 30px;
-	min-width: 480px;	/* centered, YouTube-style width */
 }
 
 entry.search:focus-within {

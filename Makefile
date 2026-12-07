@@ -76,13 +76,13 @@ git:
 	git push
 
 lrun:
-	make
+	$(MAKE) linux
 	build/latest/cctube
 
 wrun:
-	make
+	$(MAKE) windows
 	build/latest/cctube.exe
 
 lwrun:
-	make
+	$(MAKE) windows
 	wine build/latest/cctube.exe

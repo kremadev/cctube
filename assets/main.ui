@@ -11,6 +11,13 @@
 						<style><class name="logo"/></style>
 					</object>
 				</child>
+				<child>
+					<object class="GtkSearchEntry" id="search">
+						<property name="hexpand">true</property>
+						<property name="valign">center</property>
+						<property name="placeholder-text">Search</property>
+					</object>
+				</child>
 			</object>
 		</child>
 	</object>

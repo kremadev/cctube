@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80" viewBox="0 0 300 80">
+	<style>
+		.cc { fill: #0f0f0f; }
+		@media (prefers-color-scheme: dark) {
+			.cc { fill: #f1f1f1; }
+		}
+		text {
+			font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+			font-size: 56px;
+			font-weight: 800;
+			letter-spacing: -1.5px;
+		}
+	</style>
+	<path class="cc" d="M8 16 L52 40 L8 64 Z"/>
+	<text x="66" y="60"><tspan class="cc">CC</tspan><tspan fill="#ff0033">Tube</tspan></text>
+</svg>

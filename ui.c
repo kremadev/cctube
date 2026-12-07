@@ -19,24 +19,55 @@ static char embedded_ui[] = {
 	,0,
 };
 
-static Video results[20];
-static int found;
+typedef struct {
+	char *query;
+	Video results[20];
+	int found;
+} Search;
 
-static void on_search(GtkSearchEntry *entry, gpointer data) {
-	GtkFlowBox *grid = GTK_FLOW_BOX(data);
-	const char *text = gtk_editable_get_text(GTK_EDITABLE(entry));
+static void search_free(gpointer p) {
+	Search *s = p;
+	g_free(s->query);
+	g_free(s);
+}
 
-	found = 20;
-	cctube_api_search(text, results, &found);
+/* runs in a GLib worker thread, so the window never freezes */
+static void search_thread(GTask *task, gpointer source, gpointer data, GCancellable *cancel) {
+	(void)source;
+	(void)cancel;
+	Search *s = data;
+	s->found = 20;
+	cctube_api_search(s->query, s->results, &s->found);
+	g_task_return_boolean(task, TRUE);
+}
+
+/* back on the main thread once the search is done */
+static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
+	GtkFlowBox *grid = GTK_FLOW_BOX(source);
+	Search *s = g_task_get_task_data(G_TASK(res));
 
 	gtk_flow_box_remove_all(grid);
-	for (int i = 0; i < found; i++) {
-		GtkWidget *label = gtk_label_new(results[i].title);
+	for (int i = 0; i < s->found; i++) {
+		GtkWidget *label = gtk_label_new(s->results[i].title);
 		gtk_label_set_wrap(GTK_LABEL(label), TRUE);
 		gtk_label_set_xalign(GTK_LABEL(label), 0);
 		gtk_widget_add_css_class(label, "title");
 		gtk_flow_box_append(grid, label);
 	}
+	gtk_widget_set_sensitive(GTK_WIDGET(entry), TRUE);
+}
+
+static void on_search(GtkSearchEntry *entry, gpointer grid) {
+	Search *s = g_new0(Search, 1);
+	s->query = g_strdup(gtk_editable_get_text(GTK_EDITABLE(entry)));
+
+	/* one search at a time, curl.c shares a single handle */
+	gtk_widget_set_sensitive(GTK_WIDGET(entry), FALSE);
+
+	GTask *task = g_task_new(grid, NULL, search_done, entry);
+	g_task_set_task_data(task, s, search_free);
+	g_task_run_in_thread(task, search_thread);
+	g_object_unref(task);
 }
 
 void cctube_ui_activate(GtkApplication *app, gpointer data) {

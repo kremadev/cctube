@@ -89,16 +89,20 @@ static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 			GtkWidget *label = gtk_label_new(s->results[i].title);
 			GtkWidget *thumb_card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 			GtkWidget *info = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-			GtkWidget *pfp = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+			GtkWidget *pfp = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+			GtkWidget *channel = gtk_label_new(s->results[i].channel);
 			gtk_box_append(GTK_BOX(thumb_card), thumb_pic[i]);
 			gtk_box_append(GTK_BOX(pfp), pfp_pic[i]);
 			gtk_label_set_wrap(GTK_LABEL(label), TRUE);
 			gtk_box_append(GTK_BOX(info), label);
 			gtk_box_append(GTK_BOX(info), pfp);
+			gtk_box_append(GTK_BOX(info), channel);
 			gtk_box_append(GTK_BOX(thumb_card), info);
 			gtk_flow_box_append(grid, thumb_card);
 			gtk_label_set_xalign(GTK_LABEL(label), 0);
 			gtk_widget_add_css_class(label, "title");
+			gtk_widget_add_css_class(channel, "meta");
+//			gtk_widget_add_css_class(label, "title");
 		}
 	}
 	gtk_widget_set_sensitive(GTK_WIDGET(entry), TRUE);

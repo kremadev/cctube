@@ -16,6 +16,7 @@
 						<property name="hexpand">true</property>
 						<property name="valign">center</property>
 						<property name="placeholder-text">Search</property>
+						<property name="halign">center</property>
 					</object>
 				</child>
 			</object>

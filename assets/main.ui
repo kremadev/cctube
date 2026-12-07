@@ -3,20 +3,71 @@
 		<property name="orientation">vertical</property>
 		<child>
 			<object class="GtkBox">
+				<property name="homogeneous">true</property>
 				<style><class name="topbar"/></style>
 				<child>
 					<object class="GtkLabel">
 						<property name="label">▶ CC&lt;span foreground="#ff0033"&gt;Tube&lt;/span&gt;</property>
 						<property name="use-markup">true</property>
+						<property name="halign">start</property>
 						<style><class name="logo"/></style>
 					</object>
 				</child>
 				<child>
 					<object class="GtkSearchEntry" id="search">
-						<property name="hexpand">true</property>
 						<property name="valign">center</property>
 						<property name="placeholder-text">Search</property>
-						<property name="halign">center</property>
+					</object>
+				</child>
+				<child>
+					<object class="GtkBox"/>
+				</child>
+			</object>
+		</child>
+		<child>
+			<object class="GtkBox">
+				<property name="vexpand">true</property>
+				<child>
+					<object class="GtkBox">
+						<property name="orientation">vertical</property>
+						<property name="spacing">4</property>
+						<style><class name="sidebar"/></style>
+						<child>
+							<object class="GtkButton" id="home">
+								<property name="label">Home</property>
+							</object>
+						</child>
+						<child>
+							<object class="GtkButton" id="shorts">
+								<property name="label">Shorts</property>
+							</object>
+						</child>
+						<child>
+							<object class="GtkButton" id="subscriptions">
+								<property name="label">Subscriptions</property>
+							</object>
+						</child>
+						<child>
+							<object class="GtkSeparator"/>
+						</child>
+						<child>
+							<object class="GtkButton" id="history">
+								<property name="label">History</property>
+							</object>
+						</child>
+						<child>
+							<object class="GtkButton" id="downloads">
+								<property name="label">Downloads</property>
+							</object>
+						</child>
+					</object>
+				</child>
+				<child>
+					<object class="GtkScrolledWindow">
+						<property name="hexpand">true</property>
+						<child>
+							<object class="GtkFlowBox" id="grid"/>
+						</child>
 					</object>
 				</child>
 			</object>

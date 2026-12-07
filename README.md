@@ -1,4 +1,7 @@
 # CCTube
+![License](https://img.shields.io/badge/license-GPL--3.0-blue)
+![C](https://img.shields.io/badge/language-C-555)
+
 ## What is CCTube?
 CCTube is a youtube client made in C. C is a great language for optmization and speed. The client will have no ads, background playing, downloading videos as .mov/.mp4 and more for free.
 

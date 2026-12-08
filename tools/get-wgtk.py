@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download GTK4 for Windows (MSYS2 ucrt64) and its dependencies into lib/wgtk."""
+"""Download GTK4 and libmpv for Windows (MSYS2 ucrt64) and their dependencies into lib/wgtk."""
 import hashlib, io, pathlib, re, shutil, subprocess, tarfile, urllib.request
 
 REPO = "https://repo.msys2.org/mingw/ucrt64/"
@@ -33,11 +33,13 @@ def database():
 
 def main():
     pkgs, provides = database()
-    todo, seen = ["mingw-w64-ucrt-x86_64-gtk4"], set()
+    todo, seen = ["mingw-w64-ucrt-x86_64-gtk4", "mingw-w64-ucrt-x86_64-mpv"], set()
     while todo:
         dep = re.split(r"[<>=]", todo.pop())[0]
-        name = dep if dep in pkgs else provides[dep]
-        if name not in seen:
+        name = dep if dep in pkgs else provides.get(dep)
+        if name is None:
+            print(f"skipping {dep}: not in the ucrt64 repo")
+        elif name not in seen:
             seen.add(name)
             todo += pkgs[name].get("DEPENDS", [])
 

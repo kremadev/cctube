@@ -13,6 +13,7 @@ mpv_handle *cctube_player_init();
 void cctube_player_attach(GtkWidget *area);
 void cctube_player_play(const char *videoId, const char *resolution);
 void cctube_player_exit();
+void cctube_player_stop();
 
 #endif
 

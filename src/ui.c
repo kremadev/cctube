@@ -10,18 +10,17 @@
 #include "api.h"
 #include "player.h"
 
+static GtkWidget *pages; 
 static mpv_handle *mpv;
-
+static char current_video_id[12];
 static char embedded_css[] = {
 	#embed "../assets/main.css"
 	,0,
 };
-
 static char embedded_ui[] = {
 	#embed "../assets/main.ui"
 	,0,
 };
-
 typedef struct {
 	char *query;
 	Video results[20];
@@ -58,6 +57,12 @@ static void on_right_click(GtkGestureClick *gesture, int n, double x, double y, 
 	snprintf(url, sizeof(url), "https://www.youtube.com/watch?v=%s", (char *)id);
 	GtkWidget *card = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(gesture));
 	gdk_clipboard_set_text(gtk_widget_get_clipboard(card), url);
+}
+
+static void on_left_click(GtkGestureClick *gesture, int n, double x, double y, gpointer id) {
+	snprintf(current_video_id, sizeof current_video_id, "%s", (char *)id);
+	gtk_stack_set_visible_child_name(GTK_STACK(pages), "player");
+	cctube_player_play(current_video_id, CCTUBE_PLAYER_DEFAULT_RESOLUTION);
 }
 
 static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
@@ -104,6 +109,10 @@ static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 			GtkWidget *thumb_card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 			gtk_widget_add_controller(thumb_card, GTK_EVENT_CONTROLLER(rc));
 			g_signal_connect_data(rc, "pressed", G_CALLBACK(on_right_click), g_strdup(s->results[i].id), (GClosureNotify)g_free, 0);
+			GtkGesture *lc = gtk_gesture_click_new();
+			gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(lc), GDK_BUTTON_PRIMARY);
+			gtk_widget_add_controller(thumb_card, GTK_EVENT_CONTROLLER(lc));
+			g_signal_connect_data(lc, "pressed", G_CALLBACK(on_left_click), g_strdup(s->results[i].id), (GClosureNotify)g_free, 0);
 			GtkWidget *info = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
 			char views_and_published[40];
 			snprintf(views_and_published, sizeof views_and_published, "%s \xC2\xB7 %s", s->results[i].views, s->results[i].published);
@@ -137,6 +146,8 @@ static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 }
 
 static void on_search(GtkSearchEntry *entry, gpointer grid) {
+	gtk_stack_set_visible_child_name(GTK_STACK(pages), "search");
+	cctube_player_stop();
 	Search *s = g_new0(Search, 1);
 	s->query = g_strdup(gtk_editable_get_text(GTK_EDITABLE(entry)));
 	gtk_widget_set_sensitive(GTK_WIDGET(entry), FALSE);
@@ -153,7 +164,7 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	gtk_window_set_title(GTK_WINDOW(win), "CCTube");
 	gtk_window_set_default_size(GTK_WINDOW(win), 1280, 720);
 	GtkBuilder *builder = gtk_builder_new_from_string(embedded_ui, -1);
-	GtkWidget *pages = GTK_WIDGET(gtk_builder_get_object(builder, "pages"));
+	pages = GTK_WIDGET(gtk_builder_get_object(builder, "pages"));
 	GtkWidget *root = GTK_WIDGET(gtk_builder_get_object(builder, "root"));
 	gtk_window_set_child(GTK_WINDOW(win), root);
 	GtkWidget *grid = GTK_WIDGET(gtk_builder_get_object(builder, "grid"));
@@ -164,6 +175,7 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	gtk_stack_add_named(GTK_STACK(pages), video, "player");
 	gtk_stack_set_visible_child_name(GTK_STACK(pages), "player");
 	cctube_player_attach(video);
+	gtk_widget_add_css_class(video, "player-video");
 	GtkCssProvider *css = gtk_css_provider_new();
 	gtk_css_provider_load_from_string(css, embedded_css);
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),

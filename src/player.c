@@ -48,6 +48,8 @@ static void on_realize(GtkGLArea *area, gpointer data) {
 		{0}
 	};
 	mpv_render_context_create(&ctx, mpv, params);
+	mpv_render_context_set_update_callback(ctx, on_frame, area);
+	cctube_player_play("8MxnbKl6H-Y", CCTUBE_PLAYER_DEFAULT_RESOLUTION);
 }
 
 static gboolean on_render(GtkGLArea *area, GdkGLContext *context, gpointer data) {
@@ -79,6 +81,11 @@ void cctube_player_play(const char *videoId, const char *resolution) {
 	snprintf(fmt, sizeof(fmt), "bestvideo[height<=%s]+bestaudio", resolution);
 	mpv_set_property_string(mpv, "ytdl-format", fmt);
 	const char *cmd[] = {"loadfile", url, NULL};
+	mpv_command(mpv, cmd);
+}
+
+void cctube_player_stop() {
+	const char *cmd[] = {"stop", NULL};
 	mpv_command(mpv, cmd);
 }
 

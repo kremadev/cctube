@@ -63,10 +63,19 @@
 					</object>
 				</child>
 				<child>
-					<object class="GtkScrolledWindow">
+					<object class="GtkStack" id="pages">
 						<property name="hexpand">true</property>
 						<child>
-							<object class="GtkFlowBox" id="grid"/>
+							<object class="GtkStackPage">
+								<property name="name">search</property>
+								<property name="child">
+									<object class="GtkScrolledWindow">
+										<child>
+											<object class="GtkFlowBox" id="grid"/>
+										</child>
+									</object>
+								</property>
+							</object>
 						</child>
 					</object>
 				</child>

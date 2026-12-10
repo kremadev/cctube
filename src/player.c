@@ -30,6 +30,15 @@ static void *get_proc(void *ctx, const char *name) {
 	return (void *)eglGetProcAddress(name);
 }
 
+static gboolean redraw(gpointer area) {
+	gtk_gl_area_queue_render(GTK_GL_AREA(area));
+	return G_SOURCE_REMOVE;
+}
+
+static void on_frame(void *area) {
+	g_idle_add(redraw, area);
+}
+
 static void on_realize(GtkGLArea *area, gpointer data) {
 	gtk_gl_area_make_current(area);
 	mpv_opengl_init_params gl = { .get_proc_address = get_proc };

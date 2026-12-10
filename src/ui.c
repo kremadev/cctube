@@ -175,7 +175,13 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	gtk_stack_add_named(GTK_STACK(pages), video, "player");
 	gtk_stack_set_visible_child_name(GTK_STACK(pages), "player");
 	cctube_player_attach(video);
+	GtkWidget *side = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
 	gtk_widget_add_css_class(video, "player-video");
+	gtk_widget_set_overflow(video, GTK_OVERFLOW_HIDDEN);
+	GtkWidget *player_page = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
+	gtk_widget_set_hexpand(video, TRUE);
+	gtk_widget_set_size_request(side, 400, -1);
+	gtk_box_append(GTK_BOX(side), gtk_label_new("recommendations"));
 	GtkCssProvider *css = gtk_css_provider_new();
 	gtk_css_provider_load_from_string(css, embedded_css);
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),

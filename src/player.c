@@ -44,8 +44,9 @@ static void on_realize(GtkGLArea *area, gpointer data) {
 static gboolean on_render(GtkGLArea *area, GdkGLContext *context, gpointer data) {
 	int fbo;
 	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
-	int w = gtk_widget_get_width(GTK_WIDGET(area));
-	int h = gtk_widget_get_height(GTK_WIDGET(area));
+	int scale = gtk_widget_get_scale_factor(GTK_WIDGET(area));
+	int w = gtk_widget_get_width(GTK_WIDGET(area)) * scale;
+	int h = gtk_widget_get_height(GTK_WIDGET(area)) * scale;
 	mpv_opengl_fbo f = { .fbo = fbo, .w = w, .h = h };
 	int flip = 1;
 	mpv_render_param p[] = {

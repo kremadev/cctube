@@ -114,13 +114,21 @@ static void search_done(GObject *source, GAsyncResult *res, gpointer entry) {
 			gtk_widget_add_controller(thumb_card, GTK_EVENT_CONTROLLER(lc));
 			g_signal_connect_data(lc, "pressed", G_CALLBACK(on_left_click), g_strdup(s->results[i].id), (GClosureNotify)g_free, 0);
 			GtkWidget *info = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+			gtk_widget_set_hexpand(info, TRUE);
 			char views_and_published[40];
 			snprintf(views_and_published, sizeof views_and_published, "%s \xC2\xB7 %s", s->results[i].views, s->results[i].published);
 			GtkWidget *views_published = gtk_label_new(views_and_published);
 			GtkWidget *pfp = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 			GtkWidget *channel = gtk_label_new(s->results[i].channel);
 			GtkWidget *short_description = gtk_label_new(s->results[i].desc);
-			gtk_box_append(GTK_BOX(thumb_card), thumb_pic[i]);
+			GtkWidget *overlay = gtk_overlay_new();
+			gtk_overlay_set_child(GTK_OVERLAY(overlay), thumb_pic[i]);
+			GtkWidget *len = gtk_label_new(s->results[i].length);
+			gtk_widget_set_halign(len, GTK_ALIGN_END);
+			gtk_widget_set_valign(len, GTK_ALIGN_END);
+			gtk_widget_add_css_class(len, "duration");
+			gtk_overlay_add_overlay(GTK_OVERLAY(overlay), len);
+			gtk_box_append(GTK_BOX(thumb_card), overlay);
 			gtk_box_append(GTK_BOX(pfp), pfp_pic[i]);
 			gtk_label_set_wrap(GTK_LABEL(label), TRUE);
 			gtk_box_append(GTK_BOX(info), label);
@@ -182,6 +190,11 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	gtk_widget_set_hexpand(video, TRUE);
 	gtk_widget_set_size_request(side, 400, -1);
 	gtk_box_append(GTK_BOX(side), gtk_label_new("recommendations"));
+	GtkWidget *left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+	gtk_box_append(GTK_BOX(left), video);
+	gtk_box_append(GTK_BOX(player_page), left);
+	gtk_box_append(GTK_BOX(player_page), side);
+	gtk_stack_add_named(GTK_STACK(pages), player_page, "player");
 	GtkCssProvider *css = gtk_css_provider_new();
 	gtk_css_provider_load_from_string(css, embedded_css);
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),

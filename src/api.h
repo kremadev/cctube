@@ -32,6 +32,7 @@ typedef struct {
 } Video;
 
 void cctube_api_download(const char *videoId, const char *videoOutput, const char *audioOutput, const char *quality);
+void cctube_api_next(const char *videoId, Video *related, int *rmax, char *desc, size_t desc_size);
 void cctube_api_search(const char *query, Video *array, int *amax);
 
 #endif

@@ -75,6 +75,64 @@ void cctube_api_download(const char *videoId, const char *videoOutput, const cha
 		free(data.data);
 	}
 }
+static void next_parse(const char *data, size_t size, Video *related, int *rmax, char *desc, size_t desc_size) {
+	yyjson_doc *doc = yyjson_read(data, size, 0);
+	yyjson_val *root = yyjson_doc_get_root(doc);
+	const char *s;
+	size_t i, max;
+	yyjson_val *item;
+	desc[0] = '\0';
+	yyjson_val *primary = yyjson_ptr_get(root, "/contents/twoColumnWatchNextResults/results/results/contents");
+	yyjson_arr_foreach(primary, i, max, item) {
+		yyjson_val *info = yyjson_obj_get(item, "videoSecondaryInfoRenderer");
+		if (!info) continue;
+		s = yyjson_get_str(yyjson_ptr_get(info, "/attributedDescription/content"));
+		snprintf(desc, desc_size, "%s", s ? s : "");
+		break;
+	}
+	yyjson_val *items = yyjson_ptr_get(root, "/contents/twoColumnWatchNextResults/secondaryResults/secondaryResults/results");
+	int limit = *rmax;
+	*rmax = 0;
+	yyjson_arr_foreach(items, i, max, item) {
+		if (*rmax == limit) break;
+		yyjson_val *lockup = yyjson_obj_get(item, "lockupViewModel");
+		if (!lockup) continue;
+		s = yyjson_get_str(yyjson_obj_get(lockup, "contentType"));
+		if (!s || strcmp(s, "LOCKUP_CONTENT_TYPE_VIDEO")) continue;
+		Video *v = &related[*rmax];
+		memset(v, 0, sizeof *v);
+		yyjson_val *meta = yyjson_ptr_get(lockup, "/metadata/lockupMetadataViewModel");
+		yyjson_val *rows = yyjson_ptr_get(meta, "/metadata/contentMetadataViewModel/metadataRows");
+		s = yyjson_get_str(yyjson_obj_get(lockup, "contentId"));
+		snprintf(v->id, sizeof v->id, "%s", s ? s : "");
+		s = yyjson_get_str(yyjson_ptr_get(meta, "/title/content"));
+		snprintf(v->title, sizeof v->title, "%s", s ? s : "");
+		s = yyjson_get_str(yyjson_ptr_get(rows, "/0/metadataParts/0/text/content"));
+		snprintf(v->channel, sizeof v->channel, "%s", s ? s : "");
+		s = yyjson_get_str(yyjson_ptr_get(rows, "/1/metadataParts/0/text/content"));
+		snprintf(v->views, sizeof v->views, "%s", s ? s : "");
+		s = yyjson_get_str(yyjson_ptr_get(rows, "/1/metadataParts/1/text/content"));
+		snprintf(v->published, sizeof v->published, "%s", s ? s : "");
+		s = yyjson_get_str(yyjson_ptr_get(lockup, "/contentImage/thumbnailViewModel/overlays/0/thumbnailBottomOverlayViewModel/badges/0/thumbnailBadgeViewModel/text"));
+		snprintf(v->length, sizeof v->length, "%s", s ? s : "");
+		s = yyjson_get_str(yyjson_ptr_get(meta, "/image/decoratedAvatarViewModel/avatar/avatarViewModel/image/sources/0/url"));
+		snprintf(v->pfp, sizeof v->pfp, "%s", s ? s : "");
+		snprintf(v->thumb, sizeof v->thumb, "https://i.ytimg.com/vi/%s/mqdefault.jpg", v->id);
+		(*rmax)++;
+	}
+	yyjson_doc_free(doc);
+}
+
+void cctube_api_next(const char *videoId, Video *related, int *rmax, char *desc, size_t desc_size) {
+	char json[256];
+	snprintf(json, sizeof json,
+		"{\"context\":{\"client\":{\"clientName\":\"WEB\",\"clientVersion\":\"2.20261203.03.00\"}},\"videoId\":\"%s\"}", videoId);
+	cctube_curl_init();
+	Buffer response = cctube_curl_request("https://www.youtube.com/youtubei/v1/next", "Content-Type: application/json", json);
+	cctube_curl_exit();
+	next_parse(response.data, response.size, related, rmax, desc, desc_size);
+	free(response.data);
+}
 
 void cctube_api_search(const char *query, Video *video_struct_array, int *search_max) {
 	cctube_curl_init();

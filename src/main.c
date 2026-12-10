@@ -7,6 +7,7 @@
  */
 
 #include "ui.h"
+#include "api.h"
 #include "player.h"
 
 int main(int argc, char **argv) {

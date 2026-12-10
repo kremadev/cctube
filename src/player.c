@@ -1,13 +1,17 @@
 #include "player.h"
 
-static mpv_handle *mpv;
+typedef mpv_handle cctube_player;
 
-void cctube_player_init() {
+cctube_player *mpv;
+
+static mpv_render_context *ctx;
+
+cctube_player *cctube_player_init() {
 	mpv = mpv_create();
 	mpv_set_option_string(mpv, "ytdl", "yes");
 	#ifdef _WIN32
 	char *dir = g_win32_get_package_installation_directory_of_module(NULL);
-	char *ytdlp = g_build_filename(dir, "ytdlp", NULL);
+	char *ytdlp = g_build_filename(dir, "ytdlp.exe", NULL);
 	char *opt = g_strdup_printf("ytdl_hook-ytdl_path=%s", ytdlp);
 	mpv_set_option_string(mpv, "script-opts", opt);
 	g_free(opt);
@@ -17,7 +21,45 @@ void cctube_player_init() {
 	#else
 	#error "player.c currently only supports the following OSes: Windows 10/11, Linux"
 	#endif
+	mpv_set_option_string(mpv, "vo", "libmpv");
 	mpv_initialize(mpv);
+	return mpv;
+}
+
+static void *get_proc(void *ctx, const char *name) {
+	return (void *)eglGetProcAddress(name);
+}
+
+static void on_realize(GtkGLArea *area, gpointer data) {
+	gtk_gl_area_make_current(area);
+	mpv_opengl_init_params gl = { .get_proc_address = get_proc };
+	mpv_render_param params[] = {
+		{MPV_RENDER_PARAM_API_TYPE, MPV_RENDER_API_TYPE_OPENGL},
+		{MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &gl},
+		{0}
+	};
+	mpv_render_context_create(&ctx, mpv, params);
+}
+
+static gboolean on_render(GtkGLArea *area, GdkGLContext *context, gpointer data) {
+	int fbo;
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fbo);
+	int w = gtk_widget_get_width(GTK_WIDGET(area));
+	int h = gtk_widget_get_height(GTK_WIDGET(area));
+	mpv_opengl_fbo f = { .fbo = fbo, .w = w, .h = h };
+	int flip = 1;
+	mpv_render_param p[] = {
+		{MPV_RENDER_PARAM_OPENGL_FBO, &f},
+		{MPV_RENDER_PARAM_FLIP_Y, &flip},
+		{0}
+	};
+	mpv_render_context_render(ctx, p);
+	return TRUE;
+}
+
+void cctube_player_attach(GtkWidget *area) {
+	g_signal_connect(area, "realize", G_CALLBACK(on_realize), NULL);
+	g_signal_connect(area, "render", G_CALLBACK(on_render), NULL);
 }
 
 void cctube_player_play(const char *videoId, const char *resolution) {

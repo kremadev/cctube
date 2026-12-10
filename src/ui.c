@@ -8,6 +8,9 @@
 
 #include "ui.h"
 #include "api.h"
+#include "player.h"
+
+static mpv_handle *mpv;
 
 static char embedded_css[] = {
 	#embed "../assets/main.css"
@@ -132,6 +135,7 @@ static void on_search(GtkSearchEntry *entry, gpointer grid) {
 
 void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	(void)data;
+	mpv = cctube_player_init();
 	GtkWidget *win = gtk_application_window_new(app);
 	gtk_window_set_title(GTK_WINDOW(win), "CCTube");
 	gtk_window_set_default_size(GTK_WINDOW(win), 1280, 720);
@@ -141,6 +145,9 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	GtkWidget *grid = GTK_WIDGET(gtk_builder_get_object(builder, "grid"));
 	GtkWidget *search = GTK_WIDGET(gtk_builder_get_object(builder, "search"));
 	g_signal_connect(search, "activate", G_CALLBACK(on_search), grid);
+	GtkWidget *video = gtk_gl_area_new();
+	gtk_widget_set_size_request(video, 640, 360);
+	gtk_box_append(GTK_BOX(root), video);
 	GtkCssProvider *css = gtk_css_provider_new();
 	gtk_css_provider_load_from_string(css, embedded_css);
 	gtk_style_context_add_provider_for_display(gdk_display_get_default(),

@@ -12,7 +12,7 @@ WCC = x86_64-w64-mingw32-gcc
 CFLAGS = -Wall -Wextra
 LIB = -Ilib
 LLIB = $(shell pkg-config --cflags gtk4 mpv)
-LDLIBS = -lcurl $(shell pkg-config --libs gtk4 mpv)
+LDLIBS = -lcurl $(shell pkg-config --libs gtk4 mpv egl gl)
 WGTK = lib/wgtk/ucrt64
 WGTK_STAMP = lib/wgtk/.done
 WPKG = PKG_CONFIG_LIBDIR=$(WGTK)/lib/pkgconfig:$(WGTK)/share/pkgconfig pkg-config --define-prefix
@@ -50,6 +50,7 @@ $(WOUT): $(WOBJS) | $(YTDLP)
 	@mkdir -p $(LATEST)
 	$(WCC) $(CFLAGS) -o $@ $^ $(WLDLIBS)
 	cp $(WGTK)/bin/*.dll lib/wcurl/lib/libcurl-x64.dll $(LATEST)/
+	cp $(YTDLP) $(LATEST)/ytdlp.exe
 	cp $(YTDLP) $(LATEST)/ytdlp
 	@mkdir -p $(LATEST)/share/glib-2.0 $(LATEST)/share/icons $(LATEST)/lib
 	cp -r $(WGTK)/share/glib-2.0/schemas $(LATEST)/share/glib-2.0/

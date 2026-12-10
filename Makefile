@@ -21,8 +21,10 @@ WLDLIBS = -Llib/wcurl/lib -l:libcurl.dll.a $(shell $(WPKG) --libs gtk4 mpv)
 LATEST = build/latest
 LOUT = $(LATEST)/cctube
 WOUT = $(LATEST)/cctube.exe
-SRCS = $(wildcard *.c) lib/yyjson/yyjson.c
-HDRS = $(wildcard *.h)
+YTDLP = ytdlp/ytdlp.exe
+YTDLP_URL = https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe
+SRCS = $(wildcard src/*.c) lib/yyjson/yyjson.c
+HDRS = $(wildcard src/*.h)
 
 LOBJS = $(SRCS:%.c=build/linux/%.o)
 WOBJS = $(SRCS:%.c=build/windows/%.o)
@@ -42,11 +44,11 @@ $(LOUT): $(LOBJS)
 	@mkdir -p $(LATEST)	
 	$(CC) $(CFLAGS) -o $@ $^ $(LDLIBS)
 
-$(WOUT): $(WOBJS)
+$(WOUT): $(WOBJS) | $(YTDLP)
 	@mkdir -p $(LATEST)
 	$(WCC) $(CFLAGS) -o $@ $^ $(WLDLIBS)
 	cp $(WGTK)/bin/*.dll lib/wcurl/lib/libcurl-x64.dll $(LATEST)/
-	cp ytdlp/ytdlp.exe $(LATEST)/ytdlp
+	cp $(YTDLP) $(LATEST)/ytdlp
 	@mkdir -p $(LATEST)/share/glib-2.0 $(LATEST)/share/icons $(LATEST)/lib
 	cp -r $(WGTK)/share/glib-2.0/schemas $(LATEST)/share/glib-2.0/
 	cp -r $(WGTK)/share/icons/. $(LATEST)/share/icons/
@@ -63,6 +65,11 @@ build/linux/ui.o build/windows/ui.o: assets/*
 $(WGTK_STAMP): tools/get-wgtk.py
 	python3 -I $<
 	@touch $@
+
+# Downloads yt-dlp for Windows on the first Windows build (Linux uses the system one)
+$(YTDLP):
+	@mkdir -p $(dir $@)
+	curl -L --fail -o $@ $(YTDLP_URL)
 
 build/windows/%.o: %.c $(HDRS) | $(WGTK_STAMP)
 	@mkdir -p $(dir $@)

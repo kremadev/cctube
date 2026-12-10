@@ -10,12 +10,12 @@
 #include "api.h"
 
 static char embedded_css[] = {
-	#embed "assets/main.css"
+	#embed "../assets/main.css"
 	,0,
 };
 
 static char embedded_ui[] = {
-	#embed "assets/main.ui"
+	#embed "../assets/main.ui"
 	,0,
 };
 

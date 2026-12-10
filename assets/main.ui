@@ -71,7 +71,9 @@
 								<property name="child">
 									<object class="GtkScrolledWindow">
 										<child>
-											<object class="GtkFlowBox" id="grid"/>
+											<object class="GtkFlowBox" id="grid">
+												<property name="valign">start</property>
+											</object>
 										</child>
 									</object>
 								</property>

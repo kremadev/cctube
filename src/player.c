@@ -7,7 +7,7 @@ void cctube_player_init() {
 	mpv_set_option_string(mpv, "ytdl", "yes");
 	#ifdef _WIN32
 	char *dir = g_win32_get_package_installation_directory_of_module(NULL);
-	char *ytdlp = g_build_filename(dir, "ytdlp.exe", NULL);
+	char *ytdlp = g_build_filename(dir, "ytdlp", NULL);
 	char *opt = g_strdup_printf("ytdl_hook-ytdl_path=%s", ytdlp);
 	mpv_set_option_string(mpv, "script-opts", opt);
 	g_free(opt);
@@ -21,7 +21,13 @@ void cctube_player_init() {
 }
 
 void cctube_player_play(const char *videoId, const char *resolution) {
-
+	char url[64];
+	snprintf(url, sizeof(url), "https://www.youtube.com/watch?v=%s", videoId);
+	char fmt[64];
+	snprintf(fmt, sizeof(fmt), "bestvideo[height<=%s]+bestaudio", resolution);
+	mpv_set_property_string(mpv, "ytdl-format", fmt);
+	const char *cmd[] = {"loadfile", url, NULL};
+	mpv_command(mpv, cmd);
 }
 
 void cctube_player_exit() {

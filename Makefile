@@ -31,11 +31,13 @@ WOBJS = $(SRCS:%.c=build/windows/%.o)
 
 ifeq ($(OS),Windows_NT)
 build: windows
+run: wrun
 else
 build: linux
+run: lrun
 endif
 
-.PHONY: build linux windows clean git lrun lwrun wrun
+.PHONY: run build linux windows clean lwrun wrun lrun
 
 linux: $(LOUT)
 windows: $(WOUT)
@@ -77,11 +79,6 @@ build/windows/%.o: %.c $(HDRS) | $(WGTK_STAMP)
 
 clean:
 	rm -rf build
-
-git:
-	git add -A
-	git commit -am "$(m)"
-	git push
 
 lrun:
 	$(MAKE) linux

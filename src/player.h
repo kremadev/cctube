@@ -10,6 +10,7 @@
 #define CCTUBE_PLAYER_DEFAULT_RESOLUTION "1080"
 
 mpv_handle *cctube_player_init();
+void cctube_player_attach(GtkWidget *area);
 void cctube_player_play(const char *videoId, const char *resolution);
 void cctube_player_exit();
 

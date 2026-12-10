@@ -6,10 +6,11 @@
 				<property name="homogeneous">true</property>
 				<style><class name="topbar"/></style>
 				<child>
-					<object class="GtkLabel">
-						<property name="label">▶ CC&lt;span foreground="#ff0033"&gt;Tube&lt;/span&gt;</property>
-						<property name="use-markup">true</property>
+					<object class="GtkDrawingArea" id="logo">
+						<property name="content-width">180</property>
+						<property name="content-height">42</property>
 						<property name="halign">start</property>
+						<property name="valign">center</property>
 						<style><class name="logo"/></style>
 					</object>
 				</child>

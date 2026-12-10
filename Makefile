@@ -61,7 +61,7 @@ build/linux/%.o: %.c $(HDRS)
 	@mkdir -p $(dir $@)
 	$(CC) $(LIB) $(LLIB) $(CFLAGS) -c -o $@ $<
 
-# ui.c embeds the stylesheet
+# ui.c embeds the stylesheet, ui and logo
 build/linux/ui.o build/windows/ui.o: assets/*
 
 # Downloads GTK4 and libmpv for Windows on the first Windows build

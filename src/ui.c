@@ -21,6 +21,20 @@ static char embedded_ui[] = {
 	#embed "../assets/main.ui"
 	,0,
 };
+static unsigned char embedded_logo[] = {
+	#embed "../assets/logo.svg"
+};
+#define LOGO_W 180
+#define LOGO_H 42
+static GdkPixbuf *logo_pixbuf;
+
+static void draw_logo(GtkDrawingArea *area, cairo_t *cr, int w, int h, gpointer data) {
+	(void)area; (void)data;
+	cairo_scale(cr, (double)w / gdk_pixbuf_get_width(logo_pixbuf), (double)h / gdk_pixbuf_get_height(logo_pixbuf));
+	gdk_cairo_set_source_pixbuf(cr, logo_pixbuf, 0, 0);
+	cairo_paint(cr);
+}
+
 typedef struct {
 	char *query;
 	Video results[20];
@@ -174,14 +188,24 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	GtkBuilder *builder = gtk_builder_new_from_string(embedded_ui, -1);
 	pages = GTK_WIDGET(gtk_builder_get_object(builder, "pages"));
 	GtkWidget *root = GTK_WIDGET(gtk_builder_get_object(builder, "root"));
+	GtkWidget *logo = GTK_WIDGET(gtk_builder_get_object(builder, "logo"));
+	/* rasterize at 4x so it stays sharp under display scaling */
+	GInputStream *logo_in = g_memory_input_stream_new_from_data(embedded_logo, sizeof embedded_logo, NULL);
+	GError *logo_err = NULL;
+	logo_pixbuf = gdk_pixbuf_new_from_stream_at_scale(logo_in, LOGO_W * 4, LOGO_H * 4, TRUE, NULL, &logo_err);
+	if (logo_pixbuf)
+		gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(logo), draw_logo, NULL, NULL);
+	else {
+		g_warning("logo: %s", logo_err->message);
+		g_clear_error(&logo_err);
+	}
+	g_object_unref(logo_in);
 	gtk_window_set_child(GTK_WINDOW(win), root);
 	GtkWidget *grid = GTK_WIDGET(gtk_builder_get_object(builder, "grid"));
 	GtkWidget *search = GTK_WIDGET(gtk_builder_get_object(builder, "search"));
 	g_signal_connect(search, "activate", G_CALLBACK(on_search), grid);
 	GtkWidget *video = gtk_gl_area_new();
 	gtk_widget_set_size_request(video, 640, 360);
-	gtk_stack_add_named(GTK_STACK(pages), video, "player");
-	gtk_stack_set_visible_child_name(GTK_STACK(pages), "player");
 	cctube_player_attach(video);
 	GtkWidget *side = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
 	gtk_widget_add_css_class(video, "player-video");
@@ -191,6 +215,7 @@ void cctube_ui_activate(GtkApplication *app, gpointer data) {
 	gtk_widget_set_size_request(side, 400, -1);
 	gtk_box_append(GTK_BOX(side), gtk_label_new("recommendations"));
 	GtkWidget *left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+	gtk_widget_set_vexpand(video, TRUE);
 	gtk_box_append(GTK_BOX(left), video);
 	gtk_box_append(GTK_BOX(player_page), left);
 	gtk_box_append(GTK_BOX(player_page), side);

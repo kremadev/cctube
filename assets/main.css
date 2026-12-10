@@ -218,3 +218,8 @@ scrollbar slider {
 progressbar progress {
 	background: @accent;
 }
+
+/* video player */
+.player-video {
+	border-radius: 12px;
+}
